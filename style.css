@@ -1,0 +1,142 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #1a1a2e;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+h1 {
+  color: #e0e0e0;
+  font-size: 2.5rem;
+  letter-spacing: 2px;
+}
+
+/* Scoreboard */
+.scoreboard {
+  display: flex;
+  gap: 16px;
+}
+
+.score-box {
+  background: #16213e;
+  border-radius: 12px;
+  padding: 12px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 80px;
+  border: 1px solid #0f3460;
+}
+
+.score-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #a0a0b0;
+}
+
+.score-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #e0e0e0;
+}
+
+.x-color { color: #e94560; }
+.o-color { color: #4da8da; }
+
+/* Status */
+.status {
+  font-size: 1.2rem;
+  color: #c0c0d0;
+  height: 28px;
+}
+
+/* Board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 110px);
+  grid-template-rows: repeat(3, 110px);
+  gap: 8px;
+}
+
+.cell {
+  background: #16213e;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 3rem;
+  font-weight: 900;
+  cursor: pointer;
+  border: 2px solid #0f3460;
+  transition: background 0.15s, transform 0.1s;
+  user-select: none;
+}
+
+.cell:hover:not(.taken) {
+  background: #1e2f5e;
+  transform: scale(1.04);
+}
+
+.cell.x {
+  color: #e94560;
+}
+
+.cell.o {
+  color: #4da8da;
+}
+
+.cell.taken {
+  cursor: default;
+}
+
+.cell.winner {
+  background: #0f3460;
+  border-color: #e94560;
+  animation: pulse 0.5s ease;
+}
+
+.cell.winner.o {
+  border-color: #4da8da;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Reset button */
+.btn-reset {
+  margin-top: 8px;
+  padding: 12px 36px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: #0f3460;
+  color: #e0e0e0;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  letter-spacing: 1px;
+}
+
+.btn-reset:hover {
+  background: #e94560;
+  transform: scale(1.05);
+}
