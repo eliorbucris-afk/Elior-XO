@@ -4,10 +4,12 @@ const WINNING_COMBOS = [
   [0, 4, 8], [2, 4, 6],            // אלכסונים
 ];
 
+const AGENT_SERVER = "http://localhost:3001";
+
 let board = Array(9).fill(null);
-let currentPlayer = 'X';
 let gameOver = false;
 let scores = { X: 0, O: 0, tie: 0 };
+let agentThinking = false;
 
 const cells = document.querySelectorAll('.cell');
 const statusEl = document.getElementById('status');
@@ -21,19 +23,58 @@ btnReset.addEventListener('click', resetGame);
 
 function handleClick(e) {
   const idx = parseInt(e.target.dataset.index);
-  if (gameOver || board[idx]) return;
+  if (gameOver || agentThinking || board[idx]) return;
 
-  board[idx] = currentPlayer;
-  renderCell(e.target, currentPlayer);
+  // Human plays as X
+  board[idx] = 'X';
+  renderCell(e.target, 'X');
 
-  const winCombo = getWinner();
+  if (checkEndGame('X')) return;
+
+  // Agent plays as O
+  requestAgentMove();
+}
+
+async function requestAgentMove() {
+  agentThinking = true;
+  statusEl.innerHTML = `הסוכן חושב... <span class="o-color">O</span>`;
+
+  try {
+    const response = await fetch(`${AGENT_SERVER}/move`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ board }),
+    });
+    const data = await response.json();
+
+    if (data.move !== null && data.move !== undefined && board[data.move] === null) {
+      board[data.move] = 'O';
+      renderCell(cells[data.move], 'O');
+      checkEndGame('O');
+    }
+  } catch (err) {
+    console.error('Agent request failed:', err);
+    // Fallback: pick first empty cell
+    const fallback = board.findIndex(c => c === null);
+    if (fallback !== -1) {
+      board[fallback] = 'O';
+      renderCell(cells[fallback], 'O');
+      checkEndGame('O');
+    }
+  } finally {
+    agentThinking = false;
+  }
+}
+
+function checkEndGame(player) {
+  const winCombo = getWinner(player);
   if (winCombo) {
     winCombo.forEach(i => cells[i].classList.add('winner'));
-    statusEl.innerHTML = `השחקן <span class="${currentPlayer.toLowerCase()}-color">${currentPlayer}</span> ניצח! 🎉`;
-    scores[currentPlayer]++;
+    statusEl.innerHTML = `השחקן <span class="${player.toLowerCase()}-color">${player}</span> ניצח! 🎉`;
+    scores[player]++;
     updateScoreboard();
     gameOver = true;
-    return;
+    return true;
   }
 
   if (board.every(cell => cell)) {
@@ -41,11 +82,15 @@ function handleClick(e) {
     scores.tie++;
     updateScoreboard();
     gameOver = true;
-    return;
+    return true;
   }
 
-  currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
-  statusEl.innerHTML = `תור השחקן: <span class="${currentPlayer.toLowerCase()}-color">${currentPlayer}</span>`;
+  if (player === 'X') {
+    statusEl.innerHTML = `תור הסוכן: <span class="o-color">O</span>`;
+  } else {
+    statusEl.innerHTML = `תור השחקן: <span class="x-color">X</span>`;
+  }
+  return false;
 }
 
 function renderCell(cellEl, player) {
@@ -53,9 +98,9 @@ function renderCell(cellEl, player) {
   cellEl.classList.add(player.toLowerCase(), 'taken');
 }
 
-function getWinner() {
+function getWinner(player) {
   return WINNING_COMBOS.find(combo =>
-    combo.every(i => board[i] === currentPlayer)
+    combo.every(i => board[i] === player)
   ) || null;
 }
 
@@ -67,8 +112,8 @@ function updateScoreboard() {
 
 function resetGame() {
   board = Array(9).fill(null);
-  currentPlayer = 'X';
   gameOver = false;
+  agentThinking = false;
   cells.forEach(cell => {
     cell.textContent = '';
     cell.className = 'cell';
